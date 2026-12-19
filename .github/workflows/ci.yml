@@ -19,6 +19,7 @@ jobs:
           VER=$(sed -n 's/^    version = "\(.*\)"/\1/p' build.gradle.kts | head -1)
           release/smoke-native.sh "java -jar app/build/libs/jz-$VER.jar"
   native:
+    # Build-readiness gate only: the shipped binaries are built and signed by the maintainer (see release/build-cli.sh).
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +41,7 @@ jobs:
           distribution: 'graalvm-community'
           github-token: ${{ secrets.GITHUB_TOKEN }}
       - uses: gradle/actions/setup-gradle@v4
-      - run: release/build-cli.sh --xmx 3g
+      - run: GRAAL17="$GRAALVM_HOME" release/build-cli.sh --xmx 3g
       - run: |
           VER=$(sed -n 's/^    version = "\(.*\)"/\1/p' build.gradle.kts | head -1)
           tar xzf build/release/jz-$VER-macos-arm64.tar.gz
